@@ -6,3 +6,4 @@ data/raw/
 data/processed/
 web/teatros.geojson
 .env
+dados_dir.txt
