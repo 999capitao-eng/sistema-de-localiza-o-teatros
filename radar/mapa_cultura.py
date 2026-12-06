@@ -7,7 +7,7 @@ from .http import get_session, request_with_retry
 from .models import Registro
 from .normalize import parse_capacidade
 
-BASE = "https://mapacultura.cultura.gov.br"  # confirme no navegador se der erro
+BASE = "https://mapa.cultura.gov.br"  # confirme no navegador se der erro
 CAMPOS = "id,name,location,endereco,En_Municipio,En_Estado,site,telefonePublico,capacidade"
 TERMOS = ["teatro", "theatro"]
 
@@ -56,14 +56,18 @@ def para_registros(espacos):
             continue
         local = e.get("location") or {}
         cap = parse_capacidade(e.get("capacidade"))
+        lat = para_float(local.get("latitude"))
+        lon = para_float(local.get("longitude"))
+        if lat == 0 and lon == 0:  # 0,0 = espaco sem localizacao cadastrada
+            lat = lon = None
         registros.append(Registro(
             fonte="mapa_cultura",
             id_fonte=str(e["id"]),
             nome=nome,
             cidade=e.get("En_Municipio"),
             uf=e.get("En_Estado"),
-            lat=para_float(local.get("latitude")),
-            lon=para_float(local.get("longitude")),
+            lat=lat,
+            lon=lon,
             capacidade=cap,
             tipo_capacidade="desconhecido" if cap else None,
             site=e.get("site"),
